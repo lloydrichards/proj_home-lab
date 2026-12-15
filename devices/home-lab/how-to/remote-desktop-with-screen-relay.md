@@ -9,7 +9,8 @@ The user reported partial success with screen-relay 0.2.0 on 15 December 2026 af
 - Keep SSH available independently of the desktop stream.
 - Run host commands as the user who owns the running Omarchy desktop, not a separate coding account. Remote control has that user's authority.
 - Use Node 22 or newer. Install the CLI in that user's environment; an npm global installation under another account may not be available.
-- Keep the engine on loopback. Do not add `--bind 0.0.0.0`, public routing, or firewall exceptions for this recipe.
+- Keep both the engine and the Mac tunnel listener on loopback. Do not add `--bind 0.0.0.0`, public routing, or firewall exceptions for this recipe.
+- Require a session token. Linux loopback is shared across local accounts: without authentication, another account can view and control the maintenance desktop even when the Mac tunnel is closed.
 
 All values below are examples. Replace `desktop-user@host.example` with the desktop account and its private SSH destination. Display names and Hyprland instance indexes must come from discovery, not from these examples.
 
@@ -49,14 +50,14 @@ Match the Hyprland instance's `wl socket` to the socket found under that user's 
 In the following examples, `0` selects the first instance, and `wayland-1` is its discovered socket. If multiple instances exist, select the intended one rather than assuming index `0`.
 
 ```sh
-hyprctl -i 0 monitors all
+hyprctl -i 0 monitors
 ```
 
-An empty monitor list means there is no output to capture, even though Hyprland is running. Only then create a temporary virtual monitor in the existing session:
+An empty active-monitor list means there is no output to capture, even though Hyprland is running. `monitors all` also lists disabled outputs, so do not use it to decide whether capture is possible. Only when no active output exists, create a temporary virtual monitor in the existing session:
 
 ```sh
 hyprctl -i 0 output create headless
-hyprctl -i 0 monitors all
+hyprctl -i 0 monitors
 ```
 
 Record the resulting monitor name. The example below uses `HEADLESS-1`; use an existing active monitor instead when one is available. Do not create another output on every reconnect.
@@ -67,16 +68,21 @@ On the HP, using the discovered socket and monitor names:
 
 ```sh
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-screen-relay up -d --backend wayland --display wayland-1 --output HEADLESS-1
+screen-relay up -d --backend wayland --display wayland-1 --output HEADLESS-1 \
+  --bind 127.0.0.1 --allow-origin http://127.0.0.1:18080
 ```
 
-Expect a ready session and a loopback viewer URL. If an earlier session is still running, stop only that screen-relay session before retrying.
+In 0.2.0, `--allow-origin` also forces generation of a per-session token, even on loopback. Do not omit it: `--bind 127.0.0.1` alone does not require authentication on Linux. Expect a ready session and a viewer URL containing `#token=…`. If the token fragment is missing, stop the relay and investigate before using it. Treat the complete link as a credential; never paste it into Git, PR comments, screenshots, or shared logs. The token file in the desktop owner's session state is owner-readable only; do not copy it to the coding account or relax its permissions.
+
+If an earlier session is still running, stop only that screen-relay session before restarting with these flags. Each new session generates a new token; closing the Mac tunnel alone does not revoke desktop access.
 
 | Command | What it streams |
 |---|---|
 | `screen-relay up -d` | Normally a separate X11/XFCE desktop, not Omarchy |
 | `screen-relay up -d --backend wayland` | A separate headless sway desktop, not Omarchy |
-| `screen-relay up -d --backend wayland --display wayland-1 --output HEADLESS-1` | The selected output of the existing Omarchy session |
+| The authenticated attachment command above | The selected output of the existing Omarchy session |
+
+The first two commands illustrate desktop selection, not secure startup recipes: on Linux they default to unauthenticated loopback.
 
 An SSH shell normally has no `WAYLAND_DISPLAY`. Passing `--display "$WAYLAND_DISPLAY"` when it is empty fails; removing `--display` creates a different desktop instead of fixing attachment.
 
@@ -86,10 +92,12 @@ In a separate **Mac terminal**, run the tunnel and leave it open:
 
 ```sh
 ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
-  -L 18080:127.0.0.1:8080 desktop-user@host.example
+  -L 127.0.0.1:18080:127.0.0.1:8080 desktop-user@host.example
 ```
 
-Open **http://127.0.0.1:18080** in current Chrome. The example uses local port `18080` to avoid a local `8080` conflict with an editor or agent client's forwarding. The HP engine still listens on port `8080`. The Mac needs neither the CLI nor the engine.
+Copy the viewer link printed by `up`, change only its port from `8080` to `18080`, and open it in current Chrome. Preserve the complete `#token=…` fragment. Its shape is `http://127.0.0.1:18080/#token=SESSION_TOKEN`; `SESSION_TOKEN` is a placeholder, not a usable token. A bare URL cannot authenticate. If needed, recover the link privately on the HP with `screen-relay status --show-token`.
+
+The explicit local bind prevents SSH client `GatewayPorts` settings from exposing the Mac listener to its network. Local port `18080` avoids a local `8080` conflict with an editor or agent client's forwarding. The HP engine still listens on port `8080`. If you choose a different Mac port, change `--allow-origin` to match and restart the relay. The Mac needs neither the CLI nor the engine.
 
 Use the manual tunnel if an agent client's clickable port link does not work. If the SSH connection closes, reconnect the tunnel and refresh the page; do not create another desktop or virtual output.
 
@@ -110,9 +118,10 @@ SCREEN_RELAY_BACKEND=wayland screen-relay doctor
 | `screen-relay: command not found` | Check the current user and Node/npm environment; install the CLI for the desktop owner. |
 | `--display is empty` | Discover the existing socket and pass its name explicitly. |
 | XFCE or a sway terminal appears instead of Omarchy | Stop the disposable session and attach using `--display` and `--output`. |
-| `No Wayland outputs available; available outputs: (none)` | Check the selected Hyprland instance and `monitors all`; create a headless output only if none exists. |
+| `No Wayland outputs available; available outputs: (none)` | Check the selected Hyprland instance and `monitors`; create a headless output only if no active output exists. |
 | Engine exits after attachment | Read its log before reinstalling; Hyprland protocol compatibility is not guaranteed upstream. |
 | Browser cannot connect | Check relay status and the Mac tunnel separately; server localhost is not Mac localhost without forwarding. |
+| `unauthorized` or a viewer requesting a token | Use the current session's full viewer link with its `#token=…` fragment and the forwarded port; restarting invalidates the old token. |
 | Audio warnings while using PipeWire | Do not install a conflicting audio server; investigate audio separately from video capture. |
 
 ## Stop and recover
@@ -131,4 +140,5 @@ This recipe does not persist the virtual output or start relay after reboot. Aft
 
 - [screen-relay project and installation](https://github.com/vercel-labs/screen-relay)
 - [Version-matched Wayland reference shipped with 0.2.0](https://github.com/vercel-labs/screen-relay/blob/v0.2.0/skills/core/references/wayland.md); the installed CLI also provides `screen-relay skills get core --full`.
+- [0.2.0 authentication defaults and token handling](https://github.com/vercel-labs/screen-relay/blob/v0.2.0/docs/content/docs/remote-access.mdx#tokens)
 - [Other Omarchy remote-desktop options](../research/omarchy-remote-desktop.md)
