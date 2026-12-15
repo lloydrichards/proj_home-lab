@@ -1,6 +1,8 @@
 # Omarchy without a permanently attached monitor
 
-Researched 2026-11-07 against upstream documentation and source. No remote desktop software or headless boot has been tested on the HP. Hardware details remain [user-reported](../../_reference/inventory.md).
+Researched 2026-11-07 against upstream documentation and source. At that research date, no remote desktop software or headless boot had been tested on the HP. Hardware details remain [user-reported](../../_reference/inventory.md).
+
+Later trial: on 15 December 2026, the user reported partial success with screen-relay attached to an existing Hyprland session after creating a virtual output. Follow [the screen-relay guide](../how-to/remote-desktop-with-screen-relay.md) for the manual procedure and its limits. The alternatives below remain research proposals, not tested replacements.
 
 ## Recommendation
 

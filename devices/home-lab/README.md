@@ -22,6 +22,7 @@ Start with the shared [lab architecture](../../docs/explanations/architecture.md
 ## Operate and recover
 
 - [Secure remote access](how-to/secure-remote-access.md).
+- [View the Omarchy desktop with screen-relay](how-to/remote-desktop-with-screen-relay.md).
 - [Configure unattended boot](how-to/configure-unattended-boot.md).
 - [Install agent tools](how-to/install-agent-tools.md).
 - [Back up agent sessions](how-to/back-up-agent-sessions.md).
