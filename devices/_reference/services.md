@@ -12,6 +12,10 @@ The router supplies Pi-hole through IPv4 DHCP. IPv6 DNS can bypass filtering and
 
 The [Tailscale policy example](tailscale-policy.json) illustrates DNS access from one client. It omits the deployed device map and management grants. Obtain the live policy from the private record before administration.
 
+## Omarchy desktop streaming
+
+The user reported partial success with a manual screen-relay 0.2.0 trial on 15 December 2026. It attaches to the existing Hyprland session through a temporary virtual output; a Mac browser connects over an SSH tunnel. Follow [View the Omarchy desktop with screen-relay](../home-lab/how-to/remote-desktop-with-screen-relay.md). Unattended startup, input fidelity, locking, audio, and performance remain unverified. Actual account, socket, output, and access details belong in the private register.
+
 ## Private SSH access
 
 Use [Connect with SSH](../../docs/how-to/connect-with-ssh.md). Obtain actual host addresses and trusted fingerprints from the private record.

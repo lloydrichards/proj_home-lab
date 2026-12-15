@@ -12,6 +12,8 @@ sources:
     resource: "../../research/backups.md"
   - id: remote-desktop
     resource: "../../devices/home-lab/research/omarchy-remote-desktop.md"
+  - id: screen-relay
+    resource: "../../devices/home-lab/how-to/remote-desktop-with-screen-relay.md"
 ---
 
 # Omarchy
@@ -19,6 +21,8 @@ sources:
 The HP plan selects bare-metal Omarchy with a local desktop for installation and recovery. Normal remote coding starts with [OpenSSH](openssh.md "supports headless access through"). A remote desktop can complement that access. Omarchy 4.5.0 is installed on the HP; the inventory owns observed configuration and test results.
 
 Research on 7 November 2026 recommends trying Sunshine on the HP with Moonlight on the Mac for the full desktop, while retaining SSH for coding and recovery. Native `hypr-rdp` is a desktop-focused alternative that needs version and authentication checks. WayVNC is another option for occasional graphical access. These are proposals, not a selected or tested deployment. Gliff is an upstream alternative for Hyprland clients, but its current requirement for Hyprland at both ends does not fit the Mac client.
+
+On 15 December 2026, the user reported partial success viewing the existing Omarchy session with screen-relay 0.2.0 through an SSH tunnel after adding a temporary headless output. Its default virtual XFCE or sway desktop is not the existing Omarchy session; attachment must select the running Wayland socket and an active output. The [screen-relay guide](../../devices/home-lab/how-to/remote-desktop-with-screen-relay.md) owns the procedure. Upstream calls Hyprland untested; this trial does not establish reliable input, locking, audio, performance, or recovery after reboot.
 
 Headless desktop access still needs a running graphical session, an available display output, and working capture and input permissions. A virtual output can replace the physical monitor, but hardware encoding and reconnection after reboot need host tests. Unencrypted boot does not by itself establish desktop availability. Keep a monitor and keyboard available for firmware, boot-menu, and network recovery. The remote-desktop source compares options and defines the proposed checks; the preparation checklist remains the single task list.
 
