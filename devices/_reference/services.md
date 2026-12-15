@@ -14,7 +14,7 @@ The [Tailscale policy example](tailscale-policy.json) illustrates DNS access fro
 
 ## Omarchy desktop streaming
 
-The user reported partial success with a manual screen-relay 0.2.0 trial on 15 December 2026. It attaches to the existing Hyprland session through a temporary virtual output; a Mac browser connects over an SSH tunnel. Follow [View the Omarchy desktop with screen-relay](../home-lab/how-to/remote-desktop-with-screen-relay.md). Unattended startup, input fidelity, locking, audio, and performance remain unverified. Actual account, socket, output, and access details belong in the private register.
+The user reported partial success with a manual screen-relay 0.2.0 trial on 15 December 2026. It attaches to the existing Hyprland session through a temporary virtual output; a Mac browser connects over an SSH tunnel. Follow [View the Omarchy desktop with screen-relay](../home-lab/how-to/remote-desktop-with-screen-relay.md). Unattended startup, input fidelity, locking, audio, and performance remain unverified. The guide now requires token authentication on the HP and an explicitly loopback-bound Mac tunnel; these security corrections have not been confirmed on the running trial. Actual account, socket, output, and access details belong in the private register.
 
 ## Private SSH access
 
